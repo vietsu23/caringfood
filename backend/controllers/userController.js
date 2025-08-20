@@ -1,4 +1,4 @@
-const User = required('../models/user');
+const User = require('../models/user');
 
 const userController = {
     getAllUsers: async (req, res) => {
@@ -38,6 +38,24 @@ const userController = {
             res.json({ message: 'Xóa người dùng thành công' });
         } catch (error) {
             res.status(500).json({ error: 'Lỗi khi xóa người dùng' });
+        }
+    },
+    createUser: async (req, res) => {
+        try {
+            console.log("REQ BODY >>>", req.body);
+            const { username, phone, address } = req.body;
+            if (!username || !phone || !address) return res.status(400).json({ error: "Vui lòng cung cấp đầy đủ thông tin người dùng"});
+            const newUser = new User({
+                username,
+                phone,
+                address,
+                // point: 0,
+            });
+            const savedUser = await newUser.save();
+            res.status(201).json(savedUser);            
+        } catch (error){
+            console.error("CreateUser error:", error);
+            res.status(500).json({ error: "Lỗi khi tạo người dùng mới"})
         }
     }
 };

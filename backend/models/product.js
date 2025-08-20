@@ -4,6 +4,7 @@ const productSchema = new mongoose.Schema({
     code: {
         type: String,
         required: true,
+        unique: true,
     },
     name:{
         type: String,
@@ -28,7 +29,7 @@ const productSchema = new mongoose.Schema({
     category : {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
-        required: true,
+        // required: true,
     },
     sale : {
         type: Number,

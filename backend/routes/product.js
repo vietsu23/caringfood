@@ -3,11 +3,11 @@ const router = express.Router();
 const productController = require('../controllers/productController');
 const upload = require('../config/Multer');
 
-router.get("/", Controller.getAllproducts);
-router.get("/:id", productController.getproductById);
-router.put("/:id", upload.single('avatar'), productController.updateproduct);
-router.delete("/:id", productController.deleteproduct);
-router.post("/", upload.array('image', 1), productController.addProduct);
-router.patch("/:id/nhapkho", productController.importProduct)
+router.get("/", productController.getAllProducts);
+router.get("/:id", productController.getProductById);
+router.put("/:id", upload, productController.updateProduct);
+router.delete("/:id", productController.deleteProduct);
+router.post("/", upload, productController.addProduct);
+router.patch("/:id/nhapkho", productController.importProducts);
 
 module.exports = router;

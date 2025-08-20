@@ -1,5 +1,5 @@
-const Product = required ('../models/product');
-
+const Product = require('../models/product');
+const cloudinary = require('../config/Cloudinary');
 const productController = {
     getAllProducts: async (req, res) => {
         try {
@@ -24,70 +24,82 @@ const productController = {
 
     addProduct: async (req, res) => {
         try {
-            const { name, price, quantity, descrption, category} = req.body;
-            if (!name || !price || !quantity || !category) {
+            const { name, price, quantity, description, code} = req.body;
+            if (!name || !price || !quantity || !code) {
                 return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ thông tin sản phẩm' });
             }
-            if (!req.files || !req.files.image) {
+            if (!req.file) {
                 return res.status(400).json({ error: "Chưa chọn file ảnh sản phẩm" });
             }
 
-            const imgAddProduct = await cloudinary.uploader.upload(
-                req.files.image[0].path,
-                {
-                    folder: "Caringfood/productimg",
-                    public_id: `${Date.now()}_product`,
-                    overwrite: true,
-                }
-            );
+            const imgAddProduct = await cloudinary.uploader.upload(req.file.path, {
+                folder: "Caringfood/productimg",
+                public_id: `${Date.now()}_product`,
+                overwrite: true,
+            });
             const newProduct = new Product({
+                code,
                 name,
                 price,
                 quantity,
                 description,
                 imageUrl: imgAddProduct.secure_url,
-                category: category,
+                
             });
             const savedProduct = await newProduct.save();
             res.status(201).json(savedProduct);
         } catch (error) {
+             console.error("AddProduct error:", error);
             res.status(500).json({ error: 'Lỗi khi thêm sản phẩm mới' });
         }
     },
 
     updateProduct: async (req, res) => {
         try {
-            const existingProduct = await Product.findById(req.params.id);
-            if (!existingProduct) return res.status(404).json({ error: 'Sản phẩm không tồn tại' });
-            
-            if (existingProduct.imageUrl) {
-                const result = await clodudinary.api.resources({
-                    type: "upload",
-                    prefix: existingProduct.imageUrl,
-                    max_results: 1,
+            const id = req.params.id;
+
+            // Tìm sản phẩm hiện có
+            const existingProduct = await Product.findById(id);
+            if (!existingProduct) {
+                return res.status(404).json({ error: 'Sản phẩm không tồn tại' });
+            }
+
+            // Copy dữ liệu từ body
+            let updateData = { ...req.body };
+
+            // Nếu có gửi kèm file ảnh mới
+            if (req.file) {
+                // Nếu sản phẩm đã có ảnh cũ thì xóa trên Cloudinary
+                if (existingProduct.imageUrl) {
+                    const publicId = existingProduct.imageUrl
+                        .split('/')
+                        .pop()
+                        .split('.')[0]; // lấy public_id từ url cũ
+
+                    await cloudinary.uploader.destroy(`Caringfood/productimg/${publicId}`);
+                }
+
+                // Upload ảnh mới
+                const uploadResult = await cloudinary.uploader.upload(req.file.path, {
+                    folder: "Caringfood/productimg",
+                    public_id: `${id}_product`,
+                    overwrite: true,
                 });
 
-                if (result.resources.length > 0) {
-                    await cloudinary.uploader.destroy(result.resources[0].public_id);
-                }
-            }
-            let updateData = { ...req.body };
-            if (req.file) {
-                const uploadResult = await clodudinary.uploader.upload(req.file.path, {
-                    folder: "Caringfood/productimg",
-                    public_id: `${req.params.id}_product`,
-                    overwrite: true,                    
-                });
                 updateData.imageUrl = uploadResult.secure_url;
             }
 
-            const updateProduct = await Product.findByIdAndUpdate(
-                req.params.id,
+            // Cập nhật sản phẩm
+            const updatedProduct = await Product.findByIdAndUpdate(
+                id,
                 updateData,
-                { new: true}
+                { new: true }
             );
-            res.json(updateProduct);
+
+            res.json(updatedProduct);
+
         } catch (error) {
+            console.error("UpdateProduct error:", error);
             res.status(500).json({ error: 'Lỗi khi cập nhật thông tin sản phẩm' });
         }
     },
@@ -125,3 +137,5 @@ const productController = {
         }
     },
 }
+
+module.exports = productController;
