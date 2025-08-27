@@ -22,15 +22,16 @@ const staffController = {
     },
     addStaff: async (req, res) => {
         try {
-            const { name, position, salary } = req.body;
-            if (!name || !position || !salary) {
+            const { name, phone, salary, password } = req.body;
+            if (!name || !phone || !salary || !password) {
                 return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ thông tin nhân viên' });
             }
 
             const newStaff = new Staff({
                 name,
-                position,
+                phone,
                 salary,
+                password,
             });
 
             const savedStaff = await newStaff.save();
