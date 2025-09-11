@@ -9,7 +9,8 @@ import '../../product/providers/product_provider.dart';
 import './bill_product_item_card.dart';
 import 'package:intl/intl.dart';
 import '../../../core/widgets/app_bar.dart';
-import '../../user/providers/user_provider.dart';
+import './confirm_bill_screen.dart';
+import '../../staff/providers/staff_provider.dart';
 
 final currencyFormatter = NumberFormat('#,###', 'vi_VN');
 
@@ -42,7 +43,7 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
   Widget build(BuildContext context) {
     final billProvider = Provider.of<BillProvider>(context, listen: false);
     final productProvider = Provider.of<ProductProvider>(context);
-
+    final staff = context.read<StaffProvider>().currentStaff;
     final filteredProducts =
         productProvider.products.where((p) {
           return p.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
@@ -277,68 +278,39 @@ class _CreateBillScreenState extends State<CreateBillScreen> {
                         totalAmount: discountedTotal,
                         perdiscount: perdiscount,
                         sellDate: DateTime.now(),
-                        staff: "Nhân viên A",
-                        userId: selectedUser?.id, // ✅ gắn khách hàng
+                        staff: staff?.id ?? "",
+                        userId: selectedUser?.id,
                       );
 
-                      // confirm popup
-                      showDialog(
-                        context: context,
-                        builder: (ctx) {
-                          return AlertDialog(
-                            title: const Text("Xác nhận hóa đơn"),
-                            content: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Khách hàng: ${selectedUser?.username ?? "Chưa chọn"}",
-                                  ),
-                                  Text("Nhân viên: ${newBill.staff}"),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    "Danh sách sản phẩm:",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  ...selectedProducts.map((p) {
-                                    final qty = quantities[p.id] ?? 1;
-                                    return Text(
-                                      "- ${p.name} x$qty = ${currencyFormatter.format(p.price * qty)} VNĐ",
-                                    );
-                                  }),
-                                  const Divider(),
-                                  Text("Giảm giá: ${newBill.perdiscount}%"),
-                                  Text(
-                                    "Tổng tiền: ${currencyFormatter.format(newBill.totalAmount)} VNĐ",
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
+                      // Mở màn hình xác nhận
+                      final confirmed = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (ctx) => ConfirmBillScreen(
+                                bill: newBill,
+                                selectedProducts: selectedProducts,
+                                quantities: quantities,
+                                customerName:
+                                    selectedUser?.username ?? "Chưa chọn",
+                                staffName: staff?.name ?? "Chưa xác nhận",
                               ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                child: const Text("Hủy"),
-                              ),
-                              ElevatedButton(
-                                onPressed: () async {
-                                  await billProvider.addBill(newBill);
-                                  if (!mounted) return;
-                                  Navigator.pop(ctx);
-                                  Navigator.pop(context);
-                                },
-                                child: const Text("Xác nhận"),
-                              ),
-                            ],
-                          );
-                        },
+                        ),
                       );
+
+                      if (confirmed == true) {
+                        // Gửi hóa đơn lên server
+                        await billProvider.addBill(newBill);
+
+                        // Pop về trang sản phẩm
+                        Navigator.pop(context);
+
+                        // Reload lại danh sách sản phẩm
+                        final productProvider = context.read<ProductProvider>();
+                        await productProvider.fetchProducts();
+                      }
                     },
+
                     child: const Text(
                       "Tạo hóa đơn",
                       style: TextStyle(

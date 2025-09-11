@@ -24,7 +24,7 @@ const billController = {
         const session = await Bill.startSession();
         session.startTransaction();
         try {
-            const { products, totalAmount, perdiscount, staff } = req.body;
+            const { products, totalAmount, perdiscount, staff, userId } = req.body;
             if (!products || !totalAmount ) {
                 return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ thông tin hóa đơn' });
             }
@@ -49,6 +49,7 @@ const billController = {
                 totalAmount,
                 perdiscount,
                 staff,
+                userId,
             });
 
             const savedBill = await newBill.save({ session });
@@ -64,12 +65,47 @@ const billController = {
         }
     },
     deleteBill: async (req, res) => {
+        const sessiom = await Bill.startSession();
+        session.startTransaction();
         try {
-            const bill = await Bill.findByIdAndDelete(req.params.id);
-            if (!bill) return res.status(404).json({ error: 'Hóa đơn không tồn tại' });
-            res.json({ message: 'Xóa hóa đơn thành công' });
+            const bill = await Bill.findById(req.params.id).session(session);
+            if (!bill) {
+                await session.abortTransaction();
+                session.ensSession();
+                return res.status(404).json({ error: 'Hóa đơn không tồn tại' });
+            }
+            for( let item of bill.products) {
+                const product = await Product.findById(item.productId).session(session);
+                if(product) {
+                    product.quantity += item.quantity;
+                    await product.save({ session });
+            }
+        }
+
+            await Bill.findByIdAndDelete(req.params.id).session(session);
+            await sessiom.commitTransaction();
+            session.endSession();
+            res.status(200).json({ message: 'Xóa hóa đơn thành công' });
         } catch (error) {
-            res.status(500).json({ error: 'Lỗi khi xóa hóa đơn' });
+            await session.abortTransaction();
+            session.endSession();
+            res.status(500).json({ error: 'Lỗi khi xóa hóa đơn' })
+        }
+    },
+    getBillsByStaffId: async (req, res) => {
+        try {
+            const {staffId}  = req.params;
+            const bills = await Bill.find({ staff: staffId })
+            .populate('userId')
+            .populate('products.productId');
+
+            if(!bills || bills.length === 0) {
+                return res.status(404).json({ error: 'Không tìm thấy hóa đơn nào cho nhân viên này' });
+            }
+
+            res.json(bills);
+        } catch (error) {
+            res.status(500).json({ error: 'Lỗi khi lấy thông tin hóa đơn của nhân viên' });
         }
     }
 }

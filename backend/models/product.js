@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 
+
 const productSchema = new mongoose.Schema({
     code: {
         type: String,
@@ -39,6 +40,14 @@ const productSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
+    importedPrice: {
+        type: Number,
+        required: true,
+    },
+    barcode: {
+        type: String,
+        unique: true,
+    }
 });
 
 module.exports = mongoose.model('Product', productSchema);

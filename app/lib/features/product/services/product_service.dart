@@ -37,6 +37,8 @@ class ProductService {
     required int quantity,
     String? description,
     required File imageFile,
+    required double importedPrice,
+    required String barcode,
   }) async {
     try {
       FormData formData = FormData.fromMap({
@@ -45,10 +47,12 @@ class ProductService {
         "price": price,
         "quantity": quantity,
         "description": description,
-        "file": await MultipartFile.fromFile(
+        "image": await MultipartFile.fromFile(
           imageFile.path,
           filename: imageFile.path.split("/").last,
         ),
+        "importedPrice": importedPrice,
+        "barcode": barcode,
       });
 
       final response = await _dio.post("/api/products/", data: formData);

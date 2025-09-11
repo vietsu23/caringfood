@@ -5,7 +5,10 @@ import 'features/product/providers/product_provider.dart';
 import 'features/bill/providers/bill_provider.dart';
 import 'features/product/views/product_screen.dart';
 import 'features/user/providers/user_provider.dart';
-import 'core/widgets/app_drawer.dart';
+import 'features/staff/providers/staff_provider.dart';
+import 'features/staff/views/login_staff_screen.dart';
+import 'features/bill/views/list_bill_screen.dart';
+import 'features/product/views/product_manager.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,8 +22,9 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ProductProvider()),
-        ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider()..fetchUsers()),
         ChangeNotifierProvider(create: (_) => BillProvider()),
+        ChangeNotifierProvider(create: (_) => StaffProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -28,10 +32,12 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         ),
-        initialRoute: "/products",
+        initialRoute: "/login",
         routes: {
+          "/login": (ctx) => const LoginScreen(),
           "/products": (ctx) => const ProductScreen(),
-          // sau này thêm /category, /bills, /staff...
+          "/bills": (ctx) => ListBillScreen(),
+          "/warehouse": (ctx) => const ProductManagerScreen(),
         },
       ),
     );

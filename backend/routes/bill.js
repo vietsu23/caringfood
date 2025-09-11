@@ -7,5 +7,6 @@ router.get("/", billController.getAllBills);
 router.get("/:id", billController.getBillById);
 router.post("/", billController.createBill);
 router.delete("/:id", billController.deleteBill);
+router.get("/staff/:staffId", billController.getBillsByStaffId);
 
 module.exports = router;

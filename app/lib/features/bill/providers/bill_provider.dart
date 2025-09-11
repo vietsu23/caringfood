@@ -16,6 +16,8 @@ class BillProvider with ChangeNotifier {
   User? _customer;
   User? get customer => _customer;
 
+  Bill? _selectedBill;
+  Bill? get selectedBill => _selectedBill;
   void setCustomer(User user) {
     _customer = user;
     notifyListeners();
@@ -41,6 +43,7 @@ class BillProvider with ChangeNotifier {
       final newBill = await _billService.createBill(bill);
       _bills.add(newBill);
       notifyListeners();
+      print(newBill);
     } catch (e) {
       _error = e.toString();
       notifyListeners();
@@ -56,5 +59,36 @@ class BillProvider with ChangeNotifier {
       _error = e.toString();
       notifyListeners();
     }
+  }
+
+  Future<void> fetchBillsByStaffId(String staffId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      _bills = await _billService.getBillsByStaffId(staffId);
+      _error = null;
+    } catch (e) {
+      _error = e.toString();
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchBillById(String billId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      _selectedBill = await _billService.getBillById(billId);
+      _error = null;
+    } catch (e) {
+      _error = e.toString();
+      _selectedBill = null;
+    }
+
+    _isLoading = false;
+    notifyListeners();
   }
 }

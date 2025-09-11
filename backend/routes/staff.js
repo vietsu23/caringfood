@@ -8,5 +8,6 @@ router.get("/:id", staffController.getStaffById);
 router.put("/:id", staffController.updateStaff);
 router.delete("/:id", staffController.deleteStaff);
 router.post("/", staffController.addStaff);
+router.post("/login", staffController.loginStaff);
 
 module.exports = router;

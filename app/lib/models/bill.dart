@@ -20,7 +20,7 @@ class Bill {
   factory Bill.fromJson(Map<String, dynamic> json) {
     return Bill(
       id: json["_id"],
-      userId: json["userId"],
+      userId: json["userId"] is Map ? json["userId"]["_id"] : json["userId"],
       products:
           (json["products"] as List)
               .map((p) => BillProduct.fromJson(p))
@@ -52,9 +52,11 @@ class BillProduct {
   BillProduct({required this.productId, required this.quantity});
 
   factory BillProduct.fromJson(Map<String, dynamic> json) {
+    final prod = json["productId"];
     return BillProduct(
-      productId: json["productId"],
-      quantity: json["quantity"],
+      // Nếu productId là Map (do populate), lấy _id; nếu là String thì dùng luôn
+      productId: prod is Map ? prod["_id"] as String : prod as String,
+      quantity: (json["quantity"] as num).toInt(),
     );
   }
 

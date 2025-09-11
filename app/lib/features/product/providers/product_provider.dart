@@ -63,6 +63,8 @@ class ProductProvider with ChangeNotifier {
     required int quantity,
     String? description,
     required File imageFile,
+    required double importedPrice,
+    required String barcode,
   }) async {
     _setLoading(true);
     try {
@@ -73,6 +75,8 @@ class ProductProvider with ChangeNotifier {
         quantity: quantity,
         description: description,
         imageFile: imageFile,
+        importedPrice: importedPrice,
+        barcode: barcode,
       );
       _products.add(newProduct);
       _error = null;

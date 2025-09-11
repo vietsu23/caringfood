@@ -24,8 +24,8 @@ const productController = {
 
     addProduct: async (req, res) => {
         try {
-            const { name, price, quantity, description, code} = req.body;
-            if (!name || !price || !quantity || !code) {
+            const { name, price, quantity, description, code, importedPrice, barcode} = req.body;
+            if (!name || !price || !quantity || !code || !importedPrice) {
                 return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ thông tin sản phẩm' });
             }
             if (!req.file) {
@@ -38,12 +38,14 @@ const productController = {
                 overwrite: true,
             });
             const newProduct = new Product({
+                importedPrice,
                 code,
                 name,
                 price,
                 quantity,
                 description,
                 imageUrl: imgAddProduct.secure_url,
+                barcode,
                 
             });
             const savedProduct = await newProduct.save();

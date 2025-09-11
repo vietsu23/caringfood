@@ -16,7 +16,7 @@ const staffSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['admin', 'staff'],
+        enum: ['admin', 'staff','owner'],
         default: 'staff',
     },
     createdAt: {

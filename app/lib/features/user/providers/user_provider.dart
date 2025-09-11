@@ -67,7 +67,8 @@ class UserProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-    /// Tìm kiếm user theo tên hoặc số điện thoại
+
+  /// Tìm kiếm user theo tên hoặc số điện thoại
   List<User> searchUsers(String query) {
     if (query.isEmpty) return [];
 
@@ -78,4 +79,12 @@ class UserProvider with ChangeNotifier {
     }).toList();
   }
 
+  String getUserNameById(String? userId) {
+    if (userId == null) return "Khách lẻ";
+    final user = _users.firstWhere(
+      (u) => u.id == userId,
+      orElse: () => User(id: '', username: 'Khách lẻ', phone: '', address: ''),
+    );
+    return user.username;
+  }
 }

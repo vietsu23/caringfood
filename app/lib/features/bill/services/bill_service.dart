@@ -16,6 +16,25 @@ class BillService {
     }
   }
 
+  Future<List<Bill>> getBillsByStaffId(String staffId) async {
+    try {
+      final response = await _dio.get("/api/bills/staff/$staffId");
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is List) {
+          return data.map((json) => Bill.fromJson(json)).toList();
+        } else {
+          throw Exception("Dữ liệu trả về không phải danh sách: $data");
+        }
+      } else {
+        throw Exception("Lỗi từ server: ${response.data}");
+      }
+    } catch (e) {
+      throw Exception("Lỗi khi lấy danh sách hóa đơn theo nhân viên: $e");
+    }
+  }
+
   /// Lấy bill theo id
   Future<Bill> getBillById(String id) async {
     try {
